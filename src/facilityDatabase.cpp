@@ -95,7 +95,7 @@ bool FacilityDatabase::load( // Load facilities from a file, filtering by accept
     const string& filename,
     const vector<string>& acceptedBuildings) {
     facilities.clear();
-    idTable = FacilityTable(idTable.capacity());
+    idTable = FacilityTable(idTable.capacity()); // Reinitialize the ID table
     rejectedRecords = 0;
 
     ifstream input(filename);
@@ -133,7 +133,7 @@ bool FacilityDatabase::load( // Load facilities from a file, filtering by accept
                 Facility facility(normalizedId, fields[1], // Create a Facility object with the normalized ID, name, canonical building name, and category
                                   canonicalBuilding(fields[2], acceptedBuildings),
                                   fields[3]);
-                idTable.insert(facility);
+                idTable.insert(facility); // Insert the facility into the ID table
                 facilities.push_back(facility);
                 ++acceptedRecords;
             }
@@ -146,7 +146,7 @@ bool FacilityDatabase::load( // Load facilities from a file, filtering by accept
         }
     }
 
-    cout << "Loaded " << filename << ": " << acceptedRecords
+    cout << "Loaded " << filename << ": " << acceptedRecords // Display the number of accepted records
               << " accepted, " << rejectedRecords << " rejected"
               << " (capacity " << idTable.capacity() << ", entries "
               << idTable.size() << ", collisions " << idTable.collisions()
@@ -154,7 +154,7 @@ bool FacilityDatabase::load( // Load facilities from a file, filtering by accept
     return true;
 }
 
-bool FacilityDatabase::isValidId(const string& id) {
+bool FacilityDatabase::isValidId(const string& id) { // Check if the ID is valid by normalizing it and checking the format
     return validNormalizedId(normalizeId(id));
 }
 
