@@ -15,6 +15,7 @@ public:
     bool load(const string& filename,
               const vector<string>& acceptedBuildings);
 
+    static string normalizeId(const string& id);
     static bool isValidId(const string& id);
     void displayAll() const;
     const Facility* findById(const string& id) const;

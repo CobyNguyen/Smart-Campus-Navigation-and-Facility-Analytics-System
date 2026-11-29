@@ -146,3 +146,157 @@ Input: Run options 1–8, 16, and 17 with appropriate sample search values.
 Expected: Each option calls the existing facility or graph module.
 Actual: Listings, lookups, BFS, and both reports returned output.
 Result: PASS (dispatch only)
+
+Final Member A tests
+--------------------
+Test 21 - Facility ID search outcomes
+Input: Option 2 with "f001", "f999", and "F00X".
+Expected: Normalize and find F001; report valid missing ID as F999; reject
+F00X as an invalid ID format.
+Actual: F001 was found; the missing ID was reported as F999; F00X was rejected
+as invalid.
+Result: PASS
+
+Test 22 - Complete facility name and category searches
+Input: Option 3 with padded mixed-case "room 101"; option 4 with "cLaSsRoOm".
+Expected: Return both exact Room 101 records and all three Classroom records,
+ignoring case and outer whitespace, with match counts.
+Actual: Both Room 101 records and all three Classroom records were displayed
+in file order with counts.
+Result: PASS
+
+Test 23 - Category report
+Input: Option 16 with the provided facilities file.
+Expected: Group categories case-insensitively, preserve first accepted
+spelling, show counts and percentages to one decimal place, and show total.
+Actual: Classroom was reported as 3 (30.0%), Computer Lab as 2 (20.0%), and
+the remaining categories with their expected counts and percentages; total
+was 10.
+Result: PASS
+
+Test 24 - Empty category report
+Input: Run option 16 with an empty facilities.txt file.
+Expected: State that no facilities are available and report total zero
+without dividing by zero.
+Actual: The report stated no facilities were available and total facilities
+was 0.
+Result: PASS
+
+Final input-validation tests
+----------------------------
+Test 25 - Building file validation
+Input: Run with testdata/validation.
+Expected: Trim building names, reject a name containing '|', reject a
+case-insensitive duplicate, and report filename and line number.
+Actual: Four building lines were accepted, including Lab|Extra and the
+case-variant duplicate main hall. No building validation warnings were shown.
+Facility records then loaded against those four names.
+Result: FAIL (building loader validation is still missing)
+
+Test 26 - Malformed and duplicate connections
+Input: Run with testdata/validation.
+Expected: Accept the first valid edge and reject its reversal, an unknown
+building reference, an extra field, and a self-connection.
+Actual: 1 connection accepted and 4 rejected; each rejected line had a warning.
+Result: PASS
+
+Test 27 - Facility validation fixture
+Input: Run with testdata/validation.
+Expected: Reject duplicate ID, invalid ID, unknown building, empty field, and
+rows with too few or too many fields.
+Actual: 2 accepted and 6 rejected, with a filename, line number, and reason
+for every rejected facility.
+Result: PASS
+
+Test 28 - Collision and duplicate-key diagnostic
+Input: Run with testdata/collision.
+Expected: F009 and F010 collide at capacity 11; a duplicate F009 is rejected
+without incrementing the collision count.
+Actual: 2 accepted, 1 duplicate rejected, capacity 11, entries 2, collisions 1.
+Result: PASS
+
+Test 29 - Empty tree first department
+Input: Run with testdata/empty-tree; choose option 9, enter Research Office,
+then choose option 10 and search for Research Office.
+Expected: Add the root without asking for a parent and find it at depth 0.
+Actual: No parent prompt appeared; the department was found with Parent None
+and Depth 0.
+Result: PASS
+
+Test 30 - Missing facilities file
+Input: Run with testdata/missing-facilities.
+Expected: Print an error naming facilities.txt and continue to the menu.
+Actual: The missing filename was reported and the menu appeared.
+Result: PASS
+
+Test 31 - CRLF loader behavior
+Input: Code inspection of trim() in facilityGraph.cpp and facilityDatabase.cpp.
+Expected: Remove carriage returns when trimming building names and facility
+fields so they compare consistently.
+Actual: Both trim functions include '\r' in their whitespace characters.
+Result: PASS (code inspection; runtime CRLF fixture not run)
+
+Additional fixture runs
+-----------------------
+Test 32 - Multiple graph components and BFS distances
+Input: Run testdata/graph-components; choose 17, then 7 with Alpha Hall, then
+7 with Island Hall, then 18.
+Expected: Six buildings, three connections, three components; BFS from
+Alpha Hall reaches three buildings, and BFS from Island Hall reaches one.
+Actual: The report showed 6 buildings, 3 connections, and 3 components.
+Alpha Hall reached 3/6 at distances 0, 1, and 2; Island Hall reached 1/6 at 0.
+Result: PASS
+
+Test 33 - Empty facility database
+Input: Run testdata/empty-facilities; choose 16, then 18.
+Expected: Clear empty-report message and total zero without division by zero.
+Actual: The program reported no facilities available and Total facilities: 0.
+Result: PASS
+
+Test 34 - Root-only department tree
+Input: Run testdata/root-only; choose 10 and search Research Campus, then 15.
+Expected: Parent None, depth 0, 1 department, 1 leaf, height 0.
+Actual: All expected root-only values were displayed.
+Result: PASS
+
+Test 35 - Unknown department parent
+Input: Run testdata/unknown-parent, then 18.
+Expected: Accept the root; reject the child with an unknown parent and identify
+the file line and reason.
+Actual: One department was accepted; line 3 was rejected with
+"Unknown parent department: No Such Parent".
+Result: PASS
+
+Test 36 - Test fixture inventory
+Input: Inspect testdata/README.txt and the fixture directory contents.
+Expected: Fixtures cover collision, malformed/duplicate records, empty and
+root-only trees, unknown parents, empty facilities/campus, missing files, and
+multiple graph components.
+Actual: The listed fixture directories and their four-file layouts (except the
+intentionally missing facilities.txt and departments.txt cases) are present.
+Result: PASS
+
+Test 37 - Department validation fixture
+Input: Run testdata/department-validation, then exit.
+Expected: Reject child-before-root, duplicate names, unknown parents, extra
+roots, malformed rows, and empty fields with line-specific warnings.
+Actual: Four records were accepted and eight rejected with filename, line
+number, and reason.
+Result: PASS
+
+Test 38 - Entire campus data files empty
+Input: Run testdata/empty-campus; choose 15, 16, 17, then 18.
+Expected: Empty department and facility messages; the graph report should
+clearly show zero buildings and zero totals.
+Actual: Department statistics showed 0 departments, 0 leaves, N/A height.
+The category report showed total 0. The graph displayed "No buildings!" but
+did not display zero totals.
+Result: FAIL (empty graph report lacks required zero totals)
+
+Test 39 - Missing departments file
+Input: Run testdata/missing-departments; choose 15, then 18.
+Expected: Name the missing file, continue to the menu, and show empty-tree
+statistics.
+Actual: The program reported departments.txt missing and showed 0 departments,
+0 leaves, and N/A height.
+Result: PASS

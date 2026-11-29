@@ -91,12 +91,18 @@ void runCommand(int choice) { //Function to run commands based on user input
             string id;
             cout << "Enter facility ID: ";
             getline(cin, id);
-            const Facility* facility = database.findById(id);
+            if (!FacilityDatabase::isValidId(id)) {
+                cout << "Invalid facility ID format.\n";
+                break;
+            }
+
+            const string normalizedId = FacilityDatabase::normalizeId(id);
+            const Facility* facility = database.findById(normalizedId);
             if (facility) {
                 PrintFacility(*facility);
                 cout << "Facility found.\n";
             } else {
-                cout << "Facility not found.\n";
+                cout << "Facility not found: " << normalizedId << '\n';
             }
             break;
         }
@@ -149,30 +155,31 @@ void runCommand(int choice) { //Function to run commands based on user input
         }
         default: {
             cout << "Invalid choice. Please try again.\n";
-            break;
+            PrintMenu();
         }
     }
 }
 
-vector<string> LoadBuildings(const string& filename) { // Function to load buildings from a file
+// Read the canonical building names for facility validation.
+vector<string> LoadBuildings(const string& filename) {
     vector<string> buildings;
-    ifstream input(filename); 
-
+    ifstream input(filename);
     if (!input) {
-        cerr << "Could not open " << filename << "\n";
         return buildings;
     }
 
     string line;
     while (getline(input, line)) {
-        if (!line.empty() && line[0] != '#') {
-            buildings.push_back(line);
+        const string whitespace = " \t\r\n\v\f";
+        const auto first = line.find_first_not_of(whitespace);
+        if (first == string::npos || line[first] == '#') {
+            continue;
         }
+        const auto last = line.find_last_not_of(whitespace);
+        buildings.push_back(line.substr(first, last - first + 1));
     }
     return buildings;
 }
-
-
 
 // Load the starter data or a test directory, then run the menu until exit or EOF.
 int main(int argc, char* argv[]) {

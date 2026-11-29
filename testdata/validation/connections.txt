@@ -1,0 +1,6 @@
+# BuildingA|BuildingB
+Main Hall|Second Hall
+second hall|MAIN HALL
+Main Hall|Missing Hall
+Main Hall|Second Hall|Extra
+Main Hall|Main Hall
