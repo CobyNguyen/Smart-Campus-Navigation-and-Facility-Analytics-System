@@ -1,0 +1,4 @@
+# BuildingA|BuildingB
+Alpha Hall|Beta Hall
+Beta Hall|Gamma Hall
+Delta Hall|Epsilon Hall

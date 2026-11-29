@@ -1,0 +1,7 @@
+# FacilityID|FacilityName|BuildingName|Category
+F101|Alpha Desk|Alpha Hall|Service
+F102|Beta Desk|Beta Hall|Service
+F103|Gamma Desk|Gamma Hall|Service
+F104|Delta Desk|Delta Hall|Service
+F105|Epsilon Desk|Epsilon Hall|Service
+F106|Island Desk|Island Hall|Service

@@ -2,13 +2,14 @@
 
 #include <cctype>
 #include <fstream>
+#include <iomanip>
 #include <iostream>
 #include <sstream>
 
 using namespace std;
 
-namespace {
-string trim(const string& value) {
+namespace { // Anonymous namespace for helper functions
+string trim(const string& value) { 
     const string whitespace = " \t\r\n";
     const int first = static_cast<int>(
         value.find_first_not_of(whitespace));
@@ -36,7 +37,7 @@ string upperCase(string value) {
     return value;
 }
 
-bool validNormalizedId(const string& id) {
+bool validNormalizedId(const string& id) { // A normalized ID is uppercase and must be in the form F###, where # is a digit.
     if (id.size() != 4 || id.front() != 'F') {
         return false;
     }
@@ -58,7 +59,7 @@ vector<string> splitFields(const string& line) {
     return fields;
 }
 
-bool isAcceptedBuilding(const string& building,
+bool isAcceptedBuilding(const string& building, // Check if the building is in the list of accepted buildings
                         const vector<string>& acceptedBuildings) {
     const string normalized = lowerCase(building);
     for (const string& accepted : acceptedBuildings) {
@@ -69,7 +70,7 @@ bool isAcceptedBuilding(const string& building,
     return false;
 }
 
-string canonicalBuilding(const string& building,
+string canonicalBuilding(const string& building, // Return the canonical form of the building name from the list of accepted buildings
                               const vector<string>& acceptedBuildings) {
     const string normalized = lowerCase(building);
     for (const string& accepted : acceptedBuildings) {
@@ -90,11 +91,11 @@ void printFacility(const Facility& facility) {
 FacilityDatabase::FacilityDatabase(int tableCapacity)
     : idTable(tableCapacity), rejectedRecords(0) {}
 
-bool FacilityDatabase::load(
+bool FacilityDatabase::load( // Load facilities from a file, filtering by accepted buildings
     const string& filename,
     const vector<string>& acceptedBuildings) {
     facilities.clear();
-    idTable = FacilityTable(idTable.capacity());
+    idTable = FacilityTable(idTable.capacity()); // Reinitialize the ID table
     rejectedRecords = 0;
 
     ifstream input(filename);
@@ -106,7 +107,7 @@ bool FacilityDatabase::load(
     int acceptedRecords = 0;
     string line;
     int lineNumber = 0;
-    while (getline(input, line)) {
+    while (getline(input, line)) { // Read each line from the file
         ++lineNumber;
         const string trimmedLine = trim(line);
         if (trimmedLine.empty() || trimmedLine.front() == '#') {
@@ -121,18 +122,18 @@ bool FacilityDatabase::load(
                    fields[2].empty() || fields[3].empty()) {
             reason = "a required field is empty";
         } else {
-            const string normalizedId = upperCase(fields[0]);
+            const string normalizedId = upperCase(fields[0]); // Normalize the ID to uppercase
             if (!validNormalizedId(normalizedId)) {
                 reason = "invalid facility ID";
-            } else if (!isAcceptedBuilding(fields[2], acceptedBuildings)) {
+            } else if (!isAcceptedBuilding(fields[2], acceptedBuildings)) { //
                 reason = "unknown building";
-            } else if (idTable.contains(normalizedId)) {
+            } else if (idTable.contains(normalizedId)) { //
                 reason = "duplicate facility ID";
             } else {
-                Facility facility(normalizedId, fields[1],
+                Facility facility(normalizedId, fields[1], // Create a Facility object with the normalized ID, name, canonical building name, and category
                                   canonicalBuilding(fields[2], acceptedBuildings),
                                   fields[3]);
-                idTable.insert(facility);
+                idTable.insert(facility); // Insert the facility into the ID table
                 facilities.push_back(facility);
                 ++acceptedRecords;
             }
@@ -145,7 +146,7 @@ bool FacilityDatabase::load(
         }
     }
 
-    cout << "Loaded " << filename << ": " << acceptedRecords
+    cout << "Loaded " << filename << ": " << acceptedRecords // Display the number of accepted records
               << " accepted, " << rejectedRecords << " rejected"
               << " (capacity " << idTable.capacity() << ", entries "
               << idTable.size() << ", collisions " << idTable.collisions()
@@ -153,8 +154,12 @@ bool FacilityDatabase::load(
     return true;
 }
 
-bool FacilityDatabase::isValidId(const string& id) {
-    return validNormalizedId(upperCase(trim(id)));
+bool FacilityDatabase::isValidId(const string& id) { // Check if the ID is valid by normalizing it and checking the format
+    return validNormalizedId(normalizeId(id));
+}
+
+string FacilityDatabase::normalizeId(const string& id) {
+    return upperCase(trim(id));
 }
 
 void FacilityDatabase::displayAll() const {
@@ -169,10 +174,10 @@ void FacilityDatabase::displayAll() const {
 }
 
 const Facility* FacilityDatabase::findById(const string& id) const {
-    return idTable.find(upperCase(trim(id)));
+    return idTable.find(normalizeId(id));
 }
 
-vector<Facility> FacilityDatabase::findByName(
+vector<Facility> FacilityDatabase::findByName( // Find facilities by name, case-insensitive
     const string& name) const {
     const string normalized = lowerCase(trim(name));
     vector<Facility> matches;
@@ -184,7 +189,7 @@ vector<Facility> FacilityDatabase::findByName(
     return matches;
 }
 
-vector<Facility> FacilityDatabase::findByCategory(
+vector<Facility> FacilityDatabase::findByCategory( // Find facilities by category, case-insensitive
     const string& category) const {
     const string normalized = lowerCase(trim(category));
     vector<Facility> matches;
@@ -215,12 +220,21 @@ void FacilityDatabase::printCategoryReport() const {
     }
 
     if (categories.empty()) {
-        cout << "No facility categories to report.\n";
+        cout << "No facilities are available for the category report.\n"
+             << "Total facilities: 0\n";
         return;
     }
+
+    ostringstream report; // Use a string stream to build the report
+    report << fixed << setprecision(1);
     for (int index = 0; index < static_cast<int>(categories.size()); ++index) {
-        cout << categories[index] << ": " << counts[index] << '\n';
+        const double percentage =
+            100.0 * counts[index] / static_cast<double>(facilities.size());
+        report << categories[index] << ": " << counts[index]
+               << " (" << percentage << "%)\n";
     }
+    report << "Total facilities: " << facilities.size() << '\n';
+    cout << report.str();
 }
 
 int FacilityDatabase::acceptedCount() const {

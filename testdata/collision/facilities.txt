@@ -1,0 +1,4 @@
+# FacilityID|FacilityName|BuildingName|Category
+F009|Collision One|Test Hall|Lab
+f009|Duplicate Collision Key|Test Hall|Lab
+F010|Collision Two|Test Hall|Lab

@@ -1,0 +1,2 @@
+# FacilityID|FacilityName|BuildingName|Category
+F501|Test Desk|Test Hall|Service

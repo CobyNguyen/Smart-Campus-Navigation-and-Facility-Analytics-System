@@ -13,15 +13,27 @@ From the repository root:
     make.exe all
     .\smart_campus.exe
 
-Pass a data directory as the first argument to run with another set of inputs.
-You can also build with `make` and run `./smart_campus data`.
+By default, the program reads the four input files from `data\`, relative to
+the current working directory. To use another directory, pass it as the first
+argument; it must contain `buildings.txt`, `connections.txt`, `facilities.txt`,
+and `departments.txt`.
 
-The program requires the four input files in data\:
+Windows examples:
 
-    buildings.txt
-    connections.txt
-    facilities.txt
-    departments.txt
+    .\smart_campus.exe
+    .\smart_campus.exe testdata\collision
+
+Unix-like examples:
+
+    ./smart_campus
+    ./smart_campus testdata/collision
+    ./smart_campus testdata/validation
+    ./smart_campus testdata/empty-tree
+    ./smart_campus testdata/missing-facilities
+
+The testdata directories provide collision, malformed/duplicate input, empty
+tree, and missing-facility-file cases. The collision fixture's F009 and F010
+IDs hash to the same bucket at the default capacity of 11.
 
 Directory layout
 ----------------

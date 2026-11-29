@@ -1,0 +1,9 @@
+# FacilityID|FacilityName|BuildingName|Category
+F001|Main Desk|main hall|Service
+f001|Duplicate ID|Main Hall|Service
+004|Bad ID|Main Hall|Service
+F002|Unknown Building|Lab|Service
+F003|Missing Category|Main Hall|
+F004|Too Few Fields|Main Hall
+F005|Too|Many|Fields|Main Hall
+F006|Second Hall Desk|Second Hall|Service

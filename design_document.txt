@@ -11,6 +11,22 @@ The table uses separate chaining. Each bucket is a vector of Facility
 objects, so multiple IDs may occupy the same bucket. A collision is counted
 when an accepted insertion goes into a nonempty bucket. Duplicate IDs are
 rejected before insertion and do not increase the collision count.
+The default initial capacity is 11 buckets, supplied through the
+FacilityDatabase and FacilityTable constructor parameters. Separate chaining
+allows the table to store more than 11 records without a fixed-entry limit.
+
+Facility searches and reports
+-----------------------------
+ID search trims the query, converts it to uppercase, validates the F plus
+three-digit format, and then queries the custom hash table. The menu reports
+invalid IDs separately from valid IDs that are not found.
+
+Name and category searches scan accepted facilities in file order. They
+compare complete values after trimming outer whitespace and ignoring case.
+The category report groups capitalization variants together while keeping
+the spelling of the first accepted category. It reports each count as a
+percentage of all accepted facilities to one decimal place and includes the
+total. An empty database reports total zero without dividing.
 
 Graph
 -----
