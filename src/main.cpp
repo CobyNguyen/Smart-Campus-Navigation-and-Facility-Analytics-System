@@ -8,7 +8,6 @@
 #include <iostream>  
 #include <string>
 #include <vector>
-#include <fstream>
 #include <filesystem>
 
 using namespace std;
@@ -160,35 +159,14 @@ void runCommand(int choice) { //Function to run commands based on user input
     }
 }
 
-// Read the canonical building names for facility validation.
-vector<string> LoadBuildings(const string& filename) {
-    vector<string> buildings;
-    ifstream input(filename);
-    if (!input) {
-        return buildings;
-    }
-
-    string line;
-    while (getline(input, line)) {
-        const string whitespace = " \t\r\n\v\f";
-        const auto first = line.find_first_not_of(whitespace);
-        if (first == string::npos || line[first] == '#') {
-            continue;
-        }
-        const auto last = line.find_last_not_of(whitespace);
-        buildings.push_back(line.substr(first, last - first + 1));
-    }
-    return buildings;
-}
-
 // Load the starter data or a test directory, then run the menu until exit or EOF.
 int main(int argc, char* argv[]) {
     const filesystem::path dataDirectory = argc > 1 ? argv[1] : "data";
     const string buildingsFile = (dataDirectory / "buildings.txt").string();
-    vector<string> buildings = LoadBuildings(buildingsFile);
     graph.loadBuildings(buildingsFile);
     graph.loadConnections((dataDirectory / "connections.txt").string());
-    database.load((dataDirectory / "facilities.txt").string(), buildings);
+    database.load((dataDirectory / "facilities.txt").string(),
+                  graph.get_building_names());
     departmentTree.loadFile((dataDirectory / "departments.txt").string(), cout);
 
     while (cin) {

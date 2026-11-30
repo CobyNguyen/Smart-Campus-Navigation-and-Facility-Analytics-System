@@ -53,6 +53,9 @@ void FacilityGraph::connectivity_report(){
 
     if (graph.empty()){
         cout << "No buildings!" << endl;
+        cout << "Total buildings: 0" << endl;
+        cout << "Total connections: 0" << endl;
+        cout << "Connected components: 0" << endl;
         return;
     }
     
@@ -264,25 +267,54 @@ FacilityNode* FacilityGraph::get(string findName){ //case insensitive searching
 }
 
 bool FacilityGraph::loadBuildings(const string& filename) {
+    graph.clear();
     ifstream input(filename);
     if (!input) {
         cerr << "Error: could not open " << filename << endl;
+        cout << "Loaded " << filename << ": 0 accepted, 0 rejected" << endl;
         return false;
     }
 
-    graph.clear();
+    int accepted = 0;
+    int rejected = 0;
+    int lineNumber = 0;
     string line;
     while (getline(input, line)) {
+        ++lineNumber;
         string building = trim(line);
         if (building.empty() || building.front() == '#') {
             continue;
         }
-        add_node(building);
+
+        string reason;
+        if (building.find('|') != string::npos) {
+            reason = "expected one building name";
+        } else if (get(building) != nullptr) {
+            reason = "duplicate building name";
+        }
+
+        if (!reason.empty()) {
+            ++rejected;
+            cerr << "Warning: " << filename << ':' << lineNumber
+                 << ": " << reason << endl;
+        } else {
+            add_node(building);
+            ++accepted;
+        }
     }
 
     cout << "Loaded " << filename << ": "
-         << graph.size() << " buildings" << endl;
+         << accepted << " accepted, " << rejected << " rejected" << endl;
     return true;
+}
+
+vector<string> FacilityGraph::get_building_names() const {
+    vector<string> names;
+    names.reserve(graph.size());
+    for (const FacilityNode& building : graph) {
+        names.push_back(building.get_name());
+    }
+    return names;
 }
 
 bool FacilityGraph::loadConnections(const string& filename) {
@@ -454,41 +486,47 @@ void FacilityGraph::shortest_path(FacilityNode &start, FacilityNode &target){
 
 void FacilityGraph::unit_test(){
     cout << "_UNIT TESTING FACILITY GRAPH_" << endl;
+    FacilityGraph testGraph;
 
     cout << "Adding nodes:" << endl;
-    add_node("A");
-    add_node("B");
-    add_node("C");
-    add_node("D");
-    add_node("E");
-    add_node("F");
-    add_node("G");
+    testGraph.add_node("A");
+    testGraph.add_node("B");
+    testGraph.add_node("C");
+    testGraph.add_node("D");
+    testGraph.add_node("E");
+    testGraph.add_node("F");
+    testGraph.add_node("G");
 
-    add_node("A");
+    testGraph.add_node("A");
     cout << endl;
 
     cout << "Connecting nodes:" << endl;
-    connect_nodes("A", "C");
-    connect_nodes("B", "C");
-    connect_nodes("A", "C");
-    connect_nodes("A", "E");
-    connect_nodes("C", "F");
-    connect_nodes("D", "E");
-    connect_nodes("F", "D");
+    testGraph.connect_nodes("A", "C");
+    testGraph.connect_nodes("B", "C");
+    testGraph.connect_nodes("A", "C");
+    testGraph.connect_nodes("A", "E");
+    testGraph.connect_nodes("C", "F");
+    testGraph.connect_nodes("D", "E");
+    testGraph.connect_nodes("F", "D");
     cout << endl;
-    connect_nodes("W", "A");
-    connect_nodes("Q", "N");
+    testGraph.connect_nodes("W", "A");
+    testGraph.connect_nodes("Q", "N");
     cout << endl;
-    connect_nodes("A", "A");
+    testGraph.connect_nodes("A", "A");
     cout << endl;
 
-    display_connections();
+    testGraph.display_connections();
 
-    if (search("A") != -1){ //Always do checks like this before using the search result
-        reachability(graph.at(search("A")));
+    FacilityNode* nodeA = testGraph.get("A");
+    if (nodeA != nullptr){
+        testGraph.reachability(*nodeA);
     }
-    if (search("G") != -1){ 
-        reachability(graph.at(search("G")));
+    FacilityNode* nodeG = testGraph.get("G");
+    if (nodeG != nullptr){
+        testGraph.reachability(*nodeG);
     }
-    shortest_path(graph.at(search("A")), graph.at(search("D")));
+    FacilityNode* nodeD = testGraph.get("D");
+    if (nodeA != nullptr && nodeD != nullptr){
+        testGraph.shortest_path(*nodeA, *nodeD);
+    }
 }

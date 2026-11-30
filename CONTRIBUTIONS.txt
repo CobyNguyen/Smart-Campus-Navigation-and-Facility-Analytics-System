@@ -9,6 +9,13 @@ files:
     facilityTable.cpp/.h
     facility.cpp/.h
 
+    Final contribution reflection:
+    Coby Nguyen:
+    I implemented the facility module, custom ID hash table, facility searches, and category report.
+    I reviewed the shared file-loading flow so accepted buildings could validate facility and connection references.
+    I made sure there was proper facility ID normalization and duplicate-key handling.
+    I also checked empty-facility behavior to prevent invalid report calculations.
+
 ––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––
 Noah Clifford - Member B:
 
