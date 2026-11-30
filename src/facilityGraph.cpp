@@ -53,6 +53,9 @@ void FacilityGraph::connectivity_report(){
 
     if (graph.empty()){
         cout << "No buildings!" << endl;
+        cout << "Total buildings: 0" << endl;
+        cout << "Total connections: 0" << endl;
+        cout << "Connected components: 0" << endl;
         return;
     }
     
