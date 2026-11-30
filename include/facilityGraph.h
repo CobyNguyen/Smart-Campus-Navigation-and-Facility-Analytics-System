@@ -22,6 +22,7 @@ class FacilityGraph{
         int search(string findName);
         FacilityNode* get(string findName);
         bool loadBuildings(const string& filename);
+        vector<string> get_building_names() const;
         bool loadConnections(const string& filename);
         void reachability(FacilityNode &in);
         void shortest_path(FacilityNode &start, FacilityNode &target);

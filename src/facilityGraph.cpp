@@ -267,25 +267,54 @@ FacilityNode* FacilityGraph::get(string findName){ //case insensitive searching
 }
 
 bool FacilityGraph::loadBuildings(const string& filename) {
+    graph.clear();
     ifstream input(filename);
     if (!input) {
         cerr << "Error: could not open " << filename << endl;
+        cout << "Loaded " << filename << ": 0 accepted, 0 rejected" << endl;
         return false;
     }
 
-    graph.clear();
+    int accepted = 0;
+    int rejected = 0;
+    int lineNumber = 0;
     string line;
     while (getline(input, line)) {
+        ++lineNumber;
         string building = trim(line);
         if (building.empty() || building.front() == '#') {
             continue;
         }
-        add_node(building);
+
+        string reason;
+        if (building.find('|') != string::npos) {
+            reason = "expected one building name";
+        } else if (get(building) != nullptr) {
+            reason = "duplicate building name";
+        }
+
+        if (!reason.empty()) {
+            ++rejected;
+            cerr << "Warning: " << filename << ':' << lineNumber
+                 << ": " << reason << endl;
+        } else {
+            add_node(building);
+            ++accepted;
+        }
     }
 
     cout << "Loaded " << filename << ": "
-         << graph.size() << " buildings" << endl;
+         << accepted << " accepted, " << rejected << " rejected" << endl;
     return true;
+}
+
+vector<string> FacilityGraph::get_building_names() const {
+    vector<string> names;
+    names.reserve(graph.size());
+    for (const FacilityNode& building : graph) {
+        names.push_back(building.get_name());
+    }
+    return names;
 }
 
 bool FacilityGraph::loadConnections(const string& filename) {

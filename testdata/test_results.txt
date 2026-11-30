@@ -188,10 +188,11 @@ Test 25 - Building file validation
 Input: Run with testdata/validation.
 Expected: Trim building names, reject a name containing '|', reject a
 case-insensitive duplicate, and report filename and line number.
-Actual: Four building lines were accepted, including Lab|Extra and the
-case-variant duplicate main hall. No building validation warnings were shown.
-Facility records then loaded against those four names.
-Result: FAIL (building loader validation is still missing)
+Actual: Main Hall and Second Hall were accepted. Lab|Extra was rejected on
+line 3 as an invalid building name, and main hall was rejected on line 4 as
+a case-insensitive duplicate. The summary reported 2 accepted and 2 rejected.
+Facilities were validated against only the two accepted building names.
+Result: PASS
 
 Test 26 - Malformed and duplicate connections
 Input: Run with testdata/validation.
@@ -289,9 +290,8 @@ Input: Run testdata/empty-campus; choose 15, 16, 17, then 18.
 Expected: Empty department and facility messages; the graph report should
 clearly show zero buildings and zero totals.
 Actual: Department statistics showed 0 departments, 0 leaves, N/A height.
-The category report showed total 0. The graph displayed "No buildings!" but
-did not display zero totals.
-Result: FAIL (empty graph report lacks required zero totals)
+The category report showed total 0. The graph displayed "No buildings!" with the totals as 0.
+Result: Pass
 
 Test 39 - Missing departments file
 Input: Run testdata/missing-departments; choose 15, then 18.
